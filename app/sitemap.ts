@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getBrands } from "@/lib/db";
 import { SITE_URL } from "@/lib/site";
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getBrands } from "@/lib/db";
 import { SITE_NAME, SITE_URL, SITE_TAGLINE } from "@/lib/site";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default function Home() {
   const brands = getBrands();

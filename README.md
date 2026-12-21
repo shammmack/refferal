@@ -30,3 +30,11 @@ Hidden honeypot field, max 5 submissions per IP per day, duplicate codes rejecte
 SQLite needs a server with a persistent disk (Railway, Fly.io, Render with a disk, or a VPS).
 It will NOT persist on Vercel/Netlify serverless; for those, swap `lib/db.ts` to Postgres.
 Set `SITE_URL` to your real domain, then submit `https://yourdomain.com/sitemap.xml` in Google Search Console.
+
+### Railway step by step
+1. railway.com → New Project → Deploy from GitHub repo → pick this repo.
+2. In the service: right-click → **Add Volume**, mount path `/data`.
+3. **Variables**: `ADMIN_PASSWORD` (long + secret), `DB_PATH=/data/site.db`, `SITE_NAME`.
+4. **Settings → Networking → Generate Domain** (or add your own domain).
+5. Add variable `SITE_URL=https://<that domain>` → it redeploys.
+6. Visit `/admin`, log in, add brands and your codes.
