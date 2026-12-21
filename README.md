@@ -1,40 +1,41 @@
-# Referral code site
+# Referral Codes Hub: WordPress plugin
 
-Next.js + SQLite. One SEO page per brand (`/revolut`, `/uber`, …). Your own codes are pinned
-to the top as **Featured**; codes submitted by visitors show underneath, newest first.
+Adds SEO-friendly referral code pages to a WordPress site. **Your codes are always pinned to the top**
+(gold "Featured" badge); codes submitted by visitors show underneath, newest first.
 
-## Run locally
+## Install
+1. Download **`referral-codes.zip`** from this repo.
+2. In WordPress: **Plugins → Add New → Upload Plugin**, choose the zip, then **Install Now → Activate**.
+3. Go to **Settings → Permalinks** and click **Save** once (refreshes the URLs).
+
+Needs a WordPress site where you can install plugins: any self-hosted site, or WordPress.com on a plan that allows plugins.
+
+## Using it
+- **Referral Codes → Add brand**: the title is the brand name ("Revolut"). The main editor text is the page
+  description. Write 300+ unique words, which matters more for SEO than anything else.
+- Pick a **Brand category** on the right (used for "More referral codes" links).
+- Scroll to the bottom of the editor, open **Meta Boxes**, then **Referral details & your codes**: set the bonus
+  headline, the official website, and **add your own codes**. Click Save.
+- **Referral Codes → Submitted codes**: delete spam and approve visitor codes (if approval is turned on).
+- **Referral Codes → Settings**: URL base (pick before launch), heading format, approval on/off, daily limit, FAQ.
+
+Brand pages live at `yoursite.com/referral-codes/<brand>/` and the list of all brands at `yoursite.com/referral-codes/`.
+
+### Shortcodes
+- `[referral_brands]`: grid of all brands (`category="banking"` to filter). Good for your homepage.
+- `[referral_codes brand="revolut"]`: codes and submit form for one brand, inside any page or post.
+
+## SEO
+- With **no SEO plugin**: title becomes "Revolut Referral Code (December 2026): <bonus>", and the plugin adds a meta description.
+- With **Yoast / Rank Math**: they control the title. Recommended Yoast title template for Brands:
+  `%%title%% Referral Code (%%currentmonth%% %%currentyear%%): %%rch_bonus%% %%sep%% %%sitename%%`
+  (Rank Math: `%title% Referral Code (%currentmonth% %currentyear%): %rch_bonus%`).
+- FAQ schema is added on every brand page. Brands go into the WordPress / Yoast / Rank Math sitemap automatically.
+- The page's "last updated" date refreshes whenever a code is added, which signals fresh content.
+- Referral links use `rel="nofollow sponsored"`, as Google requires for affiliate links.
+- Submit your sitemap in Google Search Console.
+
+## Rebuilding the zip after changes
 ```
-cp .env.example .env.local   # set ADMIN_PASSWORD and SITE_URL
-npm install
-npm run seed                 # optional example brands
-npm run dev                  # http://localhost:3000
+zip -r referral-codes.zip referral-codes
 ```
-Admin panel: `/admin` (add brands, add your own codes, delete spam).
-
-## SEO built in
-- Title per page: "Revolut Referral Code (December 2026): <bonus>", which stays current every month
-- Meta description, canonical URL, Open Graph tags
-- JSON-LD: Breadcrumbs + FAQ (eligible for rich results)
-- `/sitemap.xml` and `/robots.txt` (admin is hidden from search)
-- Static pages, refreshed every 5 min and instantly after a new code: fast load times
-- Internal links between brands in the same category
-- Referral links use `rel="nofollow sponsored"` per Google's guidelines
-
-**Biggest SEO lever:** write a real, unique description (300+ words) for each brand in /admin.
-
-## Spam protection
-Hidden honeypot field, max 5 submissions per IP per day, duplicate codes rejected, code format validation.
-
-## Deploying
-SQLite needs a server with a persistent disk (Railway, Fly.io, Render with a disk, or a VPS).
-It will NOT persist on Vercel/Netlify serverless; for those, swap `lib/db.ts` to Postgres.
-Set `SITE_URL` to your real domain, then submit `https://yourdomain.com/sitemap.xml` in Google Search Console.
-
-### Railway step by step
-1. railway.com → New Project → Deploy from GitHub repo → pick this repo.
-2. In the service: right-click → **Add Volume**, mount path `/data`.
-3. **Variables**: `ADMIN_PASSWORD` (long + secret), `DB_PATH=/data/site.db`, `SITE_NAME`.
-4. **Settings → Networking → Generate Domain** (or add your own domain).
-5. Add variable `SITE_URL=https://<that domain>` → it redeploys.
-6. Visit `/admin`, log in, add brands and your codes.
